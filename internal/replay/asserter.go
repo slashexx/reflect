@@ -41,8 +41,8 @@ func Assert(expect models.Expectation, statusCode int, headers map[string]string
 		results = append(results, models.AssertionResult{
 			Type:     "body_exact",
 			Path:     "body",
-			Expected: truncateForDisplay(expect.BodyExact, 200),
-			Actual:   truncateForDisplay(body, 200),
+			Expected: expect.BodyExact,
+			Actual:   body,
 			Passed:   passed,
 		})
 	}

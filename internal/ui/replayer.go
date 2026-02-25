@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 
@@ -144,9 +145,6 @@ func (m ReplayerModel) View() string {
 	}
 
 	failDetailStyle := lipgloss.NewStyle().Foreground(Failure)
-	expectedStyle := lipgloss.NewStyle().Foreground(Success)
-	actualStyle := lipgloss.NewStyle().Foreground(Failure)
-	maxValWidth := max(m.width-20, 60)
 
 	for _, r := range visibleResults {
 		icon := passStr
@@ -163,7 +161,7 @@ func (m ReplayerModel) View() string {
 
 		b.WriteString(fmt.Sprintf("  %s  %s  %s\n", icon, nameStyled, duration))
 
-		// Show failure details with full expected/actual
+		// Show failure diff
 		if !r.Passed {
 			if r.Error != "" {
 				b.WriteString(failDetailStyle.Render(
@@ -173,10 +171,7 @@ func (m ReplayerModel) View() string {
 				if !a.Passed {
 					b.WriteString(failDetailStyle.Render(
 						fmt.Sprintf("         %s mismatch:", a.Path)) + "\n")
-					b.WriteString(expectedStyle.Render(
-						fmt.Sprintf("           expected: %s", truncate(a.Expected, maxValWidth))) + "\n")
-					b.WriteString(actualStyle.Render(
-						fmt.Sprintf("           actual:   %s", truncate(a.Actual, maxValWidth))) + "\n")
+					b.WriteString(renderDiff(a.Expected, a.Actual))
 					b.WriteString("\n")
 				}
 			}
@@ -198,9 +193,71 @@ func (m ReplayerModel) View() string {
 	return b.String()
 }
 
-func truncate(s string, maxLen int) string {
-	if len(s) <= maxLen {
-		return s
+// renderDiff produces a colorized diff between expected and actual.
+// For JSON values, it pretty-prints and shows only differing lines.
+func renderDiff(expected, actual string) string {
+	expLines := toPrettyLines(expected)
+	actLines := toPrettyLines(actual)
+
+	addStyle := lipgloss.NewStyle().Foreground(Success)    // green = expected
+	removeStyle := lipgloss.NewStyle().Foreground(Failure) // red = actual
+	sameStyle := DimStyle
+
+	var b strings.Builder
+	pad := "           "
+
+	maxLines := len(expLines)
+	if len(actLines) > maxLines {
+		maxLines = len(actLines)
 	}
-	return s[:maxLen-3] + "..."
+
+	// Build maps for quick lookup
+	expSet := make(map[string]bool, len(expLines))
+	actSet := make(map[string]bool, len(actLines))
+	for _, l := range expLines {
+		expSet[l] = true
+	}
+	for _, l := range actLines {
+		actSet[l] = true
+	}
+
+	// Show expected lines, marking those not in actual
+	shown := 0
+	for _, line := range expLines {
+		if !actSet[line] {
+			b.WriteString(addStyle.Render(fmt.Sprintf("%s- %s", pad, line)) + "\n")
+			shown++
+		} else if shown > 0 && shown < 3 {
+			// Show some context around diffs
+			b.WriteString(sameStyle.Render(fmt.Sprintf("%s  %s", pad, line)) + "\n")
+		}
+	}
+
+	// Show actual lines that differ from expected
+	for _, line := range actLines {
+		if !expSet[line] {
+			b.WriteString(removeStyle.Render(fmt.Sprintf("%s+ %s", pad, line)) + "\n")
+		}
+	}
+
+	// If no line-level diff found (e.g. non-JSON), fall back to inline
+	if shown == 0 {
+		b.WriteString(addStyle.Render(fmt.Sprintf("%s- %s", pad, expected)) + "\n")
+		b.WriteString(removeStyle.Render(fmt.Sprintf("%s+ %s", pad, actual)) + "\n")
+	}
+
+	return b.String()
+}
+
+// toPrettyLines tries to format s as indented JSON lines.
+// Falls back to the raw string split by newlines.
+func toPrettyLines(s string) []string {
+	var v any
+	if err := json.Unmarshal([]byte(s), &v); err == nil {
+		pretty, err := json.MarshalIndent(v, "", "  ")
+		if err == nil {
+			return strings.Split(string(pretty), "\n")
+		}
+	}
+	return strings.Split(s, "\n")
 }
