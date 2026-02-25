@@ -24,7 +24,7 @@ const (
 	stateExpBody             // inside expect > body { }
 )
 
-// ParseTestFile parses a .test.rf file into a TestSuite.
+// ParseTestFile parses an .rf test file into a TestSuite.
 func ParseTestFile(path string) (*models.TestSuite, error) {
 	f, err := os.Open(path)
 	if err != nil {
@@ -224,7 +224,7 @@ func extractQuoted(line string) string {
 	return line[start+1 : start+1+end]
 }
 
-// WriteTestFile writes a TestSuite to a .test.rf file.
+// WriteTestFile writes a TestSuite to an .rf test file.
 func WriteTestFile(path string, suite *models.TestSuite) error {
 	var b strings.Builder
 

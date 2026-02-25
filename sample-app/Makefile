@@ -3,14 +3,12 @@
 
 REFLECT   ?= reflect
 COMPOSE   := docker compose
-APP_URL   := http://localhost:8080
-PROXY_URL := http://localhost:9090
 SESSION   := demo
 
-.PHONY: demo record generate replay up down up-fresh clean help
+.PHONY: demo record replay up down clean help
 
-## demo: Full end-to-end workflow (record → generate → teardown → fresh replay)
-demo: record generate down up-fresh replay down
+## demo: Full end-to-end workflow (record → replay)
+demo: record replay
 	@echo ""
 	@echo "========================================="
 	@echo "  Demo complete!"
@@ -19,48 +17,27 @@ demo: record generate down up-fresh replay down
 ## up: Start app + PostgreSQL
 up:
 	$(COMPOSE) up -d --build --wait
-	@echo "App ready at $(APP_URL)"
+	@echo "App ready at http://localhost:8080"
 
 ## down: Tear down everything (including volumes)
 down:
-	$(COMPOSE) down -v
+	$(COMPOSE) down -v 2>/dev/null || true
 
-## up-fresh: Clean start with fresh database
-up-fresh: up
+## record: Record traffic with automatic port swap (starts + stops app)
+record:
+	$(REFLECT) record \
+		--run "$(COMPOSE) up -d --build --wait" \
+		--stop "$(COMPOSE) down -v" \
+		--port 8080 \
+		-s $(SESSION)
 
-## record: Start app, record traffic through Reflect proxy, stop
-record: up
-	@echo "Starting Reflect recording..."
-	@$(REFLECT) record -t $(APP_URL) -p 9090 -o . -s $(SESSION) </dev/null &>/dev/null & \
-		REFLECT_PID=$$!; \
-		echo "Reflect proxy PID: $$REFLECT_PID"; \
-		echo "Waiting for proxy..."; \
-		for i in $$(seq 1 30); do \
-			if curl -s -o /dev/null $(PROXY_URL)/api/health 2>/dev/null; then \
-				echo "Proxy ready."; \
-				break; \
-			fi; \
-			sleep 0.5; \
-		done; \
-		echo "Sending seed traffic..."; \
-		REFLECT_PROXY=$(PROXY_URL) bash ./seed-traffic.sh; \
-		echo "Stopping recording..."; \
-		kill -INT $$REFLECT_PID 2>/dev/null; \
-		wait $$REFLECT_PID 2>/dev/null || true
-	@echo "Recording saved to .reflect/sessions/$(SESSION)"
-
-## generate: Generate .test.rf files from recorded session
-generate:
-	$(REFLECT) generate -i .reflect/sessions/$(SESSION) -o tests/
-	@echo "Test files generated in tests/"
-
-## replay: Execute generated tests against the running app
+## replay: Replay recorded tests (auto-starts app using stored config)
 replay:
-	$(REFLECT) replay -t tests/ --target $(APP_URL) --json
+	$(REFLECT) replay $(SESSION) --json
 
 ## clean: Remove all generated artifacts
 clean:
-	rm -rf .reflect/ tests/
+	rm -rf reflect/
 
 ## help: Show available targets
 help:

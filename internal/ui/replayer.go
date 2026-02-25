@@ -114,11 +114,25 @@ func (m ReplayerModel) View() string {
 		b.WriteString(header + "\n\n")
 	}
 
-	// Progress bar
-	pct := float64(len(m.Results)) / float64(max(m.Total, 1))
-	b.WriteString(fmt.Sprintf("  %s  %d/%d\n\n",
+	// Progress bar — colored by pass rate
+	total := max(m.Total, 1)
+	pct := float64(len(m.Results)) / float64(total)
+	passRate := float64(passed) / float64(max(len(m.Results), 1)) * 100
+
+	var rateLabel string
+	if len(m.Results) > 0 {
+		rateStyle := lipgloss.NewStyle().Bold(true)
+		if failed == 0 {
+			rateStyle = rateStyle.Foreground(Success)
+		} else {
+			rateStyle = rateStyle.Foreground(Failure)
+		}
+		rateLabel = rateStyle.Render(fmt.Sprintf("%.0f%% passing", passRate))
+	}
+
+	b.WriteString(fmt.Sprintf("  %s  %d/%d  %s\n\n",
 		m.progress.ViewAs(pct),
-		len(m.Results), m.Total))
+		len(m.Results), m.Total, rateLabel))
 
 	// Results
 	passStr := lipgloss.NewStyle().Bold(true).Foreground(Success).Render("PASS")
@@ -128,6 +142,11 @@ func (m ReplayerModel) View() string {
 	if len(visibleResults) > 20 {
 		visibleResults = visibleResults[len(visibleResults)-20:]
 	}
+
+	failDetailStyle := lipgloss.NewStyle().Foreground(Failure)
+	expectedStyle := lipgloss.NewStyle().Foreground(Success)
+	actualStyle := lipgloss.NewStyle().Foreground(Failure)
+	maxValWidth := max(m.width-20, 60)
 
 	for _, r := range visibleResults {
 		icon := passStr
@@ -144,13 +163,21 @@ func (m ReplayerModel) View() string {
 
 		b.WriteString(fmt.Sprintf("  %s  %s  %s\n", icon, nameStyled, duration))
 
-		// Show failure details
+		// Show failure details with full expected/actual
 		if !r.Passed {
+			if r.Error != "" {
+				b.WriteString(failDetailStyle.Render(
+					fmt.Sprintf("         error: %s", r.Error)) + "\n")
+			}
 			for _, a := range r.Assertions {
 				if !a.Passed {
-					b.WriteString(DimStyle.Render(
-						fmt.Sprintf("         %s: expected %s, got %s\n",
-							a.Path, a.Expected, a.Actual)) + "\n")
+					b.WriteString(failDetailStyle.Render(
+						fmt.Sprintf("         %s mismatch:", a.Path)) + "\n")
+					b.WriteString(expectedStyle.Render(
+						fmt.Sprintf("           expected: %s", truncate(a.Expected, maxValWidth))) + "\n")
+					b.WriteString(actualStyle.Render(
+						fmt.Sprintf("           actual:   %s", truncate(a.Actual, maxValWidth))) + "\n")
+					b.WriteString("\n")
 				}
 			}
 		}
@@ -169,4 +196,11 @@ func (m ReplayerModel) View() string {
 	}
 
 	return b.String()
+}
+
+func truncate(s string, maxLen int) string {
+	if len(s) <= maxLen {
+		return s
+	}
+	return s[:maxLen-3] + "..."
 }

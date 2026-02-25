@@ -11,6 +11,10 @@ type Session struct {
 	StartedAt        time.Time     `yaml:"started_at" json:"started_at"`
 	EndedAt          time.Time     `yaml:"ended_at" json:"ended_at"`
 	InteractionCount int           `yaml:"interaction_count" json:"interaction_count"`
+	RunCommand       string        `yaml:"run_command,omitempty" json:"run_command,omitempty"`
+	StopCommand      string        `yaml:"stop_command,omitempty" json:"stop_command,omitempty"`
+	AppPort          int           `yaml:"app_port,omitempty" json:"app_port,omitempty"`
+	PortEnv          string        `yaml:"port_env,omitempty" json:"port_env,omitempty"`
 	Interactions     []Interaction `yaml:"interactions,omitempty" json:"interactions,omitempty"`
 }
 

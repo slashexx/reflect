@@ -30,7 +30,7 @@ func NewSession(name, target, outputDir string, proxyPort int) (*Session, error)
 		name = sessionID
 	}
 
-	sessionDir := filepath.Join(outputDir, ".reflect", "sessions", name)
+	sessionDir := filepath.Join(outputDir, "reflect", "record", name)
 	if err := os.MkdirAll(sessionDir, 0o755); err != nil {
 		return nil, fmt.Errorf("creating session directory: %w", err)
 	}

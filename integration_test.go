@@ -115,7 +115,7 @@ func TestFullPipeline(t *testing.T) {
 		t.Fatal("expected at least 1 test file")
 	}
 
-	// 7. Verify .test.rf files can be parsed
+	// 7. Verify .rf files can be parsed
 	entries, err := os.ReadDir(testDir)
 	if err != nil {
 		t.Fatalf("reading test dir: %v", err)
@@ -123,13 +123,13 @@ func TestFullPipeline(t *testing.T) {
 
 	var testFiles []string
 	for _, e := range entries {
-		if strings.HasSuffix(e.Name(), ".test.rf") {
+		if strings.HasSuffix(e.Name(), ".rf") {
 			testFiles = append(testFiles, filepath.Join(testDir, e.Name()))
 		}
 	}
 
 	if len(testFiles) == 0 {
-		t.Fatal("no .test.rf files generated")
+		t.Fatal("no .rf files generated")
 	}
 
 	// Print a sample .rf file

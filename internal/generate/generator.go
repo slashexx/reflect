@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/slashexx/reflect/internal/parser"
 	"github.com/slashexx/reflect/pkg/models"
@@ -16,7 +17,7 @@ type Result struct {
 	OutputDir  string
 }
 
-// Generate processes a recorded session and produces .test.rf files.
+// Generate processes a recorded session and produces .rf test files.
 func Generate(session *models.Session, outputDir string, dedup bool) (*Result, error) {
 	interactions := session.Interactions
 	if len(interactions) == 0 {
@@ -44,7 +45,8 @@ func Generate(session *models.Session, outputDir string, dedup bool) (*Result, e
 			result.TestCases++
 		}
 
-		filename := sanitizeFilename(groupName) + ".test.rf"
+		ts := time.Now().Format("20060102_150405")
+		filename := sanitizeFilename(groupName) + "_" + ts + ".rf"
 		outPath := filepath.Join(outputDir, filename)
 		if err := parser.WriteTestFile(outPath, suite); err != nil {
 			return nil, fmt.Errorf("writing test file %s: %w", filename, err)

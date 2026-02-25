@@ -18,7 +18,6 @@ func SetBuildInfo(version, commit, date string) {
 }
 
 var (
-	cfgFile string
 	verbose bool
 	noColor bool
 )
@@ -34,7 +33,6 @@ var rootCmd = &cobra.Command{
 }
 
 func init() {
-	rootCmd.PersistentFlags().StringVar(&cfgFile, "config", "", "config file (default: ./reflect.yaml)")
 	rootCmd.PersistentFlags().BoolVarP(&verbose, "verbose", "v", false, "verbose output")
 	rootCmd.PersistentFlags().BoolVar(&noColor, "no-color", false, "disable color output")
 

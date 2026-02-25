@@ -76,16 +76,14 @@ reflect/
 │   │   ├── proxy.go          # HTTP reverse proxy with recording transport
 │   │   └── session.go        # Session lifecycle + disk persistence
 │   ├── generate/             # Test file generation
-│   │   ├── generator.go      # Session → .test.rf conversion
+│   │   ├── generator.go      # Session → .rf conversion
 │   │   └── dedup.go          # Request deduplication
 │   ├── replay/               # Test execution
 │   │   ├── engine.go         # Runs test suites against a target
 │   │   ├── asserter.go       # Status, header, body assertions
 │   │   └── reporter.go       # JSON/text result formatting
-│   ├── parser/               # .test.rf file parser
+│   ├── parser/               # .rf file parser
 │   │   └── parser.go         # State-machine parser for .rf syntax
-│   ├── config/               # Config loading
-│   │   └── config.go         # reflect.yaml reader
 │   ├── ui/                   # Terminal UI (BubbleTea)
 │   │   ├── recorder.go       # Recording progress TUI
 │   │   ├── replayer.go       # Replay results TUI
@@ -98,7 +96,6 @@ reflect/
 │   └── results.go            # TestResult, ReplayReport
 ├── sample-app/               # End-to-end demo (Todo API + PostgreSQL)
 ├── integration_test.go       # Full pipeline test
-├── reflect.yaml.example      # Config template
 ├── Dockerfile                # Container image for reflect
 └── go.mod
 ```
@@ -148,7 +145,7 @@ make up
 # 2. Record traffic through Reflect proxy
 make record
 
-# 3. Generate .test.rf files
+# 3. Generate .rf files
 make generate
 
 # 4. Tear down, start fresh, replay
@@ -216,8 +213,8 @@ make demo REFLECT=../reflect
 
 ```
 Record:   Client → Proxy (captures) → Session → .reflect/sessions/<name>/session.yaml
-Generate: session.yaml → Generator (group, dedup, convert) → .test.rf files
-Replay:   .test.rf → Parser → Engine (HTTP + assert) → TestResult → TUI/JSON
+Generate: session.yaml → Generator (group, dedup, convert) → .rf files
+Replay:   .rf → Parser → Engine (HTTP + assert) → TestResult → TUI/JSON
 ```
 
 ## Docker

@@ -26,7 +26,7 @@ func init() {
 }
 
 func runList(cmd *cobra.Command, args []string) error {
-	sessionsDir := filepath.Join(listDir, ".reflect", "sessions")
+	sessionsDir := filepath.Join(listDir, "reflect", "record")
 
 	entries, err := os.ReadDir(sessionsDir)
 	if err != nil {

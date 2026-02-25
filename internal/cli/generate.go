@@ -20,7 +20,7 @@ var generateCmd = &cobra.Command{
 	Use:     "generate",
 	Aliases: []string{"gen"},
 	Short:   "Generate .rf test files from recordings",
-	Long:    "Process a recorded session and generate .test.rf files with assertions.",
+	Long:    "Process a recorded session and generate .rf test files with assertions.",
 	RunE:    runGenerate,
 }
 

@@ -118,7 +118,11 @@ func extractJSONPath(body string, path string) (any, error) {
 	return current, nil
 }
 
-// jsonEqual compares two JSON strings for structural equality.
+// timestampRe matches ISO 8601 dates and timestamps.
+var timestampRe = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}.*)?$`)
+
+// jsonEqual compares two JSON strings for structural equality,
+// ignoring any string values that look like dates or timestamps.
 func jsonEqual(a, b string) bool {
 	var va, vb any
 	if err := json.Unmarshal([]byte(a), &va); err != nil {
@@ -128,9 +132,35 @@ func jsonEqual(a, b string) bool {
 		return a == b
 	}
 
+	stripTimestamps(va)
+	stripTimestamps(vb)
+
 	ja, _ := json.Marshal(va)
 	jb, _ := json.Marshal(vb)
 	return string(ja) == string(jb)
+}
+
+// stripTimestamps recursively replaces timestamp-like string values
+// with a sentinel so they don't affect comparison.
+func stripTimestamps(v any) {
+	switch val := v.(type) {
+	case map[string]any:
+		for k, child := range val {
+			if s, ok := child.(string); ok && timestampRe.MatchString(s) {
+				val[k] = "<<timestamp>>"
+			} else {
+				stripTimestamps(child)
+			}
+		}
+	case []any:
+		for i, child := range val {
+			if s, ok := child.(string); ok && timestampRe.MatchString(s) {
+				val[i] = "<<timestamp>>"
+			} else {
+				stripTimestamps(child)
+			}
+		}
+	}
 }
 
 func truncateForDisplay(s string, max int) string {

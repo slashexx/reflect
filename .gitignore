@@ -2,8 +2,9 @@
 /reflect
 *.exe
 
-# Sessions data
-.reflect/sessions/
+# Reflect data
+reflect/record/
+reflect/replay/
 
 # Generated test files
 tests/

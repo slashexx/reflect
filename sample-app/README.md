@@ -22,7 +22,7 @@ make demo
   ├─ 2. reflect record              (proxy starts on :9090)
   ├─ 3. seed-traffic.sh             (sends 9 requests through proxy)
   ├─ 4. stop recording              (session saved to .reflect/)
-  ├─ 5. reflect generate            (creates .test.rf files)
+  ├─ 5. reflect generate            (creates .rf files)
   ├─ 6. docker compose down -v      (tear down everything)
   ├─ 7. docker compose up           (fresh start, new DB)
   ├─ 8. reflect replay --json       (run tests against fresh instance)

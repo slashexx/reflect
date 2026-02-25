@@ -18,7 +18,7 @@ Automated integration testing framework for HTTP services. Record live traffic, 
 ```
                   record                    generate                 replay
 ┌─────────┐      ┌───────────┐     ┌──────────────┐     ┌──────────────────┐
-│  Client  │ ──▶  │  Reflect  │ ──▶ │  .test.rf    │ ──▶ │  Target Service  │
+│  Client  │ ──▶  │  Reflect  │ ──▶ │  .rf    │ ──▶ │  Target Service  │
 │ requests │      │   Proxy   │     │  test files  │     │  (fresh deploy)  │
 └─────────┘      └───────────┘     └──────────────┘     └──────────────────┘
                        │                                         │
@@ -27,7 +27,7 @@ Automated integration testing framework for HTTP services. Record live traffic, 
 ```
 
 1. **Record** — Start a reverse proxy that captures every HTTP request/response pair
-2. **Generate** — Convert recorded sessions into `.test.rf` test files with assertions
+2. **Generate** — Convert recorded sessions into `.rf` test files with assertions
 3. **Replay** — Execute test files against a target service and verify responses match
 
 ## Install
@@ -101,22 +101,12 @@ reflect replay -t tests/ --target http://localhost:8080
 | Command | Description | Key Flags |
 |---------|-------------|-----------|
 | `reflect record` | Record HTTP traffic via reverse proxy | `-t` target URL, `-p` proxy port (9090), `-s` session name |
-| `reflect generate` | Generate `.test.rf` files from recordings | `-i` input session dir, `-o` output dir (./tests), `--dedup` |
-| `reflect replay` | Execute test files against a target | `-t` tests path, `--target` service URL, `--json` for CI |
+| `reflect generate` | Generate `.rf` test files from recordings | `-i` input session dir, `-o` output dir (./tests), `--dedup` |
+| `reflect replay` | Execute `.rf` test files against a target | `-t` tests path, `--target` service URL, `--json` for CI |
 | `reflect list` | List recorded sessions | `-d` directory |
 | `reflect version` | Show version info | |
 
-## Configuration
-
-Create a `reflect.yaml` in your project root:
-
-```yaml
-target: http://localhost:8080
-proxy_port: 9090
-output_dir: .
-```
-
-## Test File Format (`.test.rf`)
+## Test File Format (`.rf`)
 
 Reflect generates a custom DSL for test definitions:
 
@@ -153,7 +143,7 @@ make demo
 This runs the entire cycle automatically:
 1. Starts the app + PostgreSQL (Docker)
 2. Records traffic through the Reflect proxy
-3. Generates `.test.rf` test files
+3. Generates `.rf` test files
 4. Tears everything down
 5. Spins up a fresh instance (new database)
 6. Replays tests against the fresh instance

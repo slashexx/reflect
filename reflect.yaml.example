@@ -1,6 +1,0 @@
-# Reflect configuration
-# Copy to reflect.yaml and customize
-
-target: http://localhost:8080
-proxy_port: 9090
-output_dir: .
